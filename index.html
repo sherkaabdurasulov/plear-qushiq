@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎵 Musiqa Player – Unknown Album</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #0b0f15 0%, #1a1f2c 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .player {
+            max-width: 380px;
+            width: 100%;
+            background: rgba(18, 22, 30, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 40px;
+            padding: 24px 20px 28px;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.7), inset 0 1px 2px rgba(255, 255, 255, 0.03);
+            color: white;
+            transition: all 0.2s ease;
+        }
+
+        /* header – 0001/0003 */
+        .track-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 400;
+            letter-spacing: 0.3px;
+            color: #9ca3b0;
+            padding: 0 6px 12px 6px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            margin-bottom: 18px;
+        }
+
+        .track-code {
+            background: rgba(255,255,255,0.02);
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 13px;
+            border: 1px solid rgba(255,255,255,0.03);
+        }
+
+        /* album nomi */
+        .album-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+            padding: 0 4px;
+        }
+
+        .badge {
+            background: #2e3742;
+            height: 6px;
+            width: 6px;
+            border-radius: 10px;
+        }
+
+        .album-title {
+            font-size: 17px;
+            font-weight: 450;
+            color: #eceef2;
+            letter-spacing: -0.2px;
+        }
+
+        .album-title span {
+            color: #7f8a9b;
+            margin-left: 6px;
+            font-weight: 400;
+            font-size: 15px;
+        }
+
+        /* asosiy player qismi */
+        .cover-art {
+            width: 100%;
+            aspect-ratio: 1/1;
+            background: linear-gradient(135deg, #3d4152, #1d212f);
+            border-radius: 24px;
+            margin-bottom: 28px;
+            box-shadow: 0 20px 30px -8px black;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            border: 1px solid rgba(255,255,255,0.03);
+        }
+
+        .cover-art svg {
+            width: 45%;
+            height: 45%;
+            opacity: 0.4;
+            filter: drop-shadow(0 4px 6px black);
+        }
+
+        /* vaqt va progress */
+        .time-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #a5aec0;
+            letter-spacing: 0.3px;
+            margin-bottom: 8px;
+            padding: 0 4px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 5px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 20px;
+            margin-bottom: 28px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .progress-fill {
+            width: 27%;
+            height: 100%;
+            background: linear-gradient(90deg, #b1e5f7, #8cb4ff);
+            border-radius: 20px;
+            position: relative;
+            box-shadow: 0 0 10px #5f8eff66;
+        }
+
+        /* tugmalar qatori */
+        .controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 28px 0 18px;
+            padding: 0 6px;
+        }
+
+        .control-btn {
+            background: transparent;
+            border: none;
+            color: #d6deec;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.15s;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+        }
+
+        .control-btn:hover {
+            color: white;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .control-btn.play-pause {
+            background: rgba(255,255,255,0.9);
+            color: #0b0f15;
+            font-size: 32px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+        }
+
+        .control-btn.play-pause:hover {
+            background: white;
+            transform: scale(1.02);
+        }
+
+        /* VOL va M harflari */
+        .extra-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px 0;
+            border-top: 1px solid rgba(255,255,255,0.04);
+            font-weight: 500;
+            color: #7e8aa2;
+            font-size: 18px;
+            letter-spacing: 1px;
+        }
+
+        .vol {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .vol-icon {
+            font-size: 20px;
+        }
+
+        .vol-slider {
+            width: 70px;
+            height: 4px;
+            background: #2f3543;
+            border-radius: 10px;
+            margin-left: 6px;
+            position: relative;
+        }
+
+        .vol-fill {
+            width: 70%;
+            height: 100%;
+            background: #aeb9cf;
+            border-radius: 10px;
+        }
+
+        .m-letter {
+            background: rgba(255,255,255,0.02);
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 18px;
+            border: 1px solid rgba(255,255,255,0.04);
+            color: #cbd2e0;
+        }
+    </style>
+</head>
+<body>
+    <div class="player">
+        <!-- 0001/0003 yuqori qism -->
+        <div class="track-info">
+            <span class="track-code">0001/0003</span>
+            <span style="opacity: 0.6;">⏤</span>
+        </div>
+
+        <!-- Unknown album -->
+        <div class="album-row">
+            <div class="badge"></div>
+            <div class="album-title">
+                Unknown album <span>• 2025</span>
+            </div>
+        </div>
+
+        <!-- rasm o‘rniga svg (vinyl disk) -->
+        <div class="cover-art">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/>
+            </svg>
+        </div>
+
+        <!-- vaqt 0:27 / 5:21 -->
+        <div class="time-row">
+            <span id="current-time">0:27</span>
+            <span id="duration-time">5:21</span>
+        </div>
+
+        <!-- progress bar -->
+        <div class="progress-bar" id="progress-bar">
+            <div class="progress-fill" id="progress-fill" style="width: 27%;"></div>
+        </div>
+
+        <!-- play/pause va boshqa tugmalar -->
+        <div class="controls">
+            <button class="control-btn" id="prev-btn">⏮</button>
+            <button class="control-btn play-pause" id="play-pause-btn">▶</button>
+            <button class="control-btn" id="next-btn">⏭</button>
+        </div>
+
+        <!-- VOL va M -->
+        <div class="extra-controls">
+            <div class="vol">
+                <span class="vol-icon">🔊</span>
+                <div class="vol-slider">
+                    <div class="vol-fill" style="width: 70%;"></div>
+                </div>
+            </div>
+            <div class="m-letter">M</div>
+        </div>
+    </div>
+
+    <!-- audio elementi (ichiga qo‘shiq kodi) -->
+    <audio id="audio" preload="metadata">
+        <!-- BU YERGA MUSIQA MANZILINI QO‘YING: -->
+        <source src="nasheed_-_darbuna_darbun_60782019.mp3" type="audio/mpeg">
+        <!-- Agar boshqa format kerak bo‘lsa: <source src="music.ogg" type="audio/ogg"> -->
+        brauzeringiz audio-ni qo‘llab-quvvatlamaydi.
+    </audio>
+
+    <script>
+        (function() {
+            const audio = document.getElementById('audio');
+            const playBtn = document.getElementById('play-pause-btn');
+            const currentSpan = document.getElementById('current-time');
+            const durationSpan = document.getElementById('duration-time');
+            const progressFill = document.getElementById('progress-fill');
+            const progressBar = document.getElementById('progress-bar');
+
+            // metadata yuklangandan keyin umumiy vaqtni yozamiz
+            audio.addEventListener('loadedmetadata', () => {
+                const minutes = Math.floor(audio.duration / 60);
+                const seconds = Math.floor(audio.duration % 60).toString().padStart(2, '0');
+                durationSpan.textContent = `${minutes}:${seconds}`;
+            });
+
+            // vaqt yangilanganda (timeupdate)
+            audio.addEventListener('timeupdate', () => {
+                const current = audio.currentTime;
+                const duration = audio.duration || 1; // 0 ga bo‘linmaslik uchun
+
+                // minut:sekund
+                const curMin = Math.floor(current / 60);
+                const curSec = Math.floor(current % 60).toString().padStart(2, '0');
+                currentSpan.textContent = `${curMin}:${curSec}`;
+
+                // progress bar foizi
+                const percent = (current / duration) * 100;
+                progressFill.style.width = percent + '%';
+            });
+
+            // progress barni bosganda vaqtni o‘zgartirish
+            progressBar.addEventListener('click', (e) => {
+                const rect = progressBar.getBoundingClientRect();
+                const clickX = e.clientX - rect.left;
+                const width = rect.width;
+                const percentage = clickX / width;
+                if (audio.duration) {
+                    audio.currentTime = percentage * audio.duration;
+                }
+            });
+
+            // play/pause tugmasi
+            playBtn.addEventListener('click', () => {
+                if (audio.paused) {
+                    audio.play();
+                    playBtn.textContent = '⏸';
+                } else {
+                    audio.pause();
+                    playBtn.textContent = '▶';
+                }
+            });
+
+            // audio tugagach play belgisiga qaytish
+            audio.addEventListener('ended', () => {
+                playBtn.textContent = '▶';
+            });
+
+            // oldingi / keyingi tugmalar (oddiy placeholder)
+            document.getElementById('prev-btn').addEventListener('click', () => {
+                audio.currentTime = 0; // boshiga qaytish
+                if (audio.paused) {
+                    // agar pauzada bo‘lsa ham currentTime 0 ga o‘tadi
+                }
+            });
+            document.getElementById('next-btn').addEventListener('click', () => {
+                // keyingi treklarga o‘tish uchun (siz treklarni o‘zgartirishingiz mumkin)
+                // hozircha tasodifiy 5 sekund oldinga
+                audio.currentTime = Math.min(audio.currentTime + 5, audio.duration || 0);
+            });
+
+            // VOL sozlamasi (design uchun, ovozni o‘zgartirishni xoxlasangiz)
+            const volFill = document.querySelector('.vol-fill');
+            const volSlider = document.querySelector('.vol-slider');
+            if (volSlider) {
+                volSlider.addEventListener('click', (e) => {
+                    const rect = volSlider.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const width = rect.width;
+                    let percent = (x / width) * 100;
+                    percent = Math.min(100, Math.max(0, percent));
+                    volFill.style.width = percent + '%';
+
+                    // audio ovoz balandligi (0 dan 1 gacha)
+                    audio.volume = percent / 100;
+                });
+            }
+
+            // boshlang'ich qiymatlar
+            audio.volume = 0.7; // 70%
+        })();
+    </script>
+</body>
+</html>
